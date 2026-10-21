@@ -1,77 +1,54 @@
-<div align="center">
-    <img src="assets/logo.svg" style="width: 150px; height: 150px;">
-</div>
-
-<div align="center">
-    
 # cpersist
-    
-</div>
 
-**cpersist** is a lightweight C++ library for saving and loading data between runs of your program. Instead of writing file handling code every time you need persistent storage, cpersist provides a simple interface for storing values under labels and retrieving them later.
+**Keep C++ values between program runs.** Store data under a string label, load it by name, and commit changes to a file.
 
-The library is designed with simplicity in mind. Whether you're making a small game, a command-line utility, or a personal project, cpersist aims to make persistence easy without requiring knowledge of serialization formats or complex file I/O.
+`C++20` · `CMake ≥ 3.16` · `OpenSSL`
 
-## Features
+[First example](#first-example) · [CMake integration](#cmake-integration) · [Source](include/cpersist.h) · [Contributing](CONTRIBUTING.md)
 
-cpersist is currently in a very early stage, meaning features are minimal. Current features include:
+> novadusk fork of [Mher-DeLight/cpersist](https://github.com/Mher-DeLight/cpersist). This is an early-stage library; upstream release downloads and development remain with the original project.
 
-* Save data under a string label.
-* Load data using its label.
-* Automatically persist data between program sessions.
-* Customize the file format used for storage.
-* Customize how files are read and written.
-* Lightweight with minimal dependencies.
-* Custom writing and loading for custom classes
-* Simple and beginner-friendly API.
+## First example
 
-## Example
-
-```cpp
-SaveManager saveMgr;
-saveMgr.open("playerdata");
-int high_score = 10;
-if (!saveMgr.contains("highscore")) {
-    saveMgr.write("highscore", high_score); // save if not saved already
-    saveMgr.commit();
-} else {
-    high_score = saveMgr.read<int>("highscore");
-}
-```
-Or, its equivalent:
-```cpp
-SaveManager saveMgr;
-saveMgr.open("playerdata");
-int high_score = 10;
-saveMgr.sync("highscore", highscore);
-saveMgr.commit();
-```
-
-## Installation
-### Latest Release
-Download the `.tar.gz` that was attached to the release. In your CMake directory, make sure you have a folder called `include/`. Inside that folder, create another folder called `cpersist/` and export the `.tar.gz` there. Then, add the following in your CMakeLists.txt:
-```
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-
-find_package(OpenSSL REQUIRED)
-
-target_link_libraries(your_cmake_target PRIVATE ${CMAKE_SOURCE_DIR}/include/cpersist/src/cpersist.a OpenSSL::SSL OpenSSL::Crypto)
-target_include_directories(your_cmake_target PRIVATE ${CMAKE_SOURCE_DIR}/include/cpersist/include)
-```
-### Install from Head
-Go to your project directory, and make sure you have `include/`. Then inside that folder, run:
-```bash
-git clone https://www.github.com/Mher-DeLight/cpersist
-```
-Then go to your project's CMakeLists.txt, which is on the same level as the top-level `include/` and add:
-```cmake
-add_subdirectory(include/cpersist)
-target_link_libraries(your_cmake_target PRIVATE cpersist
-```
-Then in your C++ file, you can do:
 ```cpp
 #include <cpersist.h>
+
+int main() {
+    SaveManager save;
+    save.open("playerdata");
+
+    int high_score = 10;
+    save.sync("highscore", high_score);
+    save.commit();
+}
 ```
-Then you can use cpersist.
+
+`sync` reads an existing value into the variable or writes the variable when the label is absent. `commit` persists the stored values. Inspect [SaveManager](include/cpersist.h) for explicit `contains`, `read` and `write` operations and custom serialization.
+
+## CMake integration
+
+From your application's root, place the source under `vendor/cpersist`:
+
+```bash
+git clone https://github.com/novadusk/cpersist.git vendor/cpersist
+```
+
+After defining your application's target in `CMakeLists.txt`:
+
+```cmake
+add_subdirectory(vendor/cpersist)
+target_link_libraries(your_cmake_target PRIVATE cpersist)
+```
+
+Replace `your_cmake_target` with the target you created using `add_executable` or `add_library`. The library's [CMake configuration](CMakeLists.txt) publishes its include directory, requests C++20 and links `OpenSSL::Crypto`. Install the OpenSSL development package for your environment before configuring.
+
+## Source map
+
+| Path | Contents |
+| --- | --- |
+| [include/](include/) | Public API, serialization and supporting headers |
+| [src/](src/) | Persistence, error handling and cryptography implementation |
+| [tests/](tests/) | GoogleTest-based test code |
+| [CMakeLists.txt](CMakeLists.txt) | Library target and optional `BUILD_TESTS` configuration |
+
+For packaged source, see [upstream releases](https://github.com/Mher-DeLight/cpersist/releases). For contributions, read [CONTRIBUTING.md](CONTRIBUTING.md). Licensing is in [LICENSE](LICENSE).
